@@ -1,4 +1,4 @@
-# 工具链现状（2026-11-02 实测）
+# 工具链现状（2026-11-10 更新）
 
 ## 本机装了什么
 
@@ -31,7 +31,7 @@
 功能覆盖率：`xelab`/`xsim` 都有 `--cov_db_dir` / `--cov_db_name` / `--ignore_coverage` 开关，
 说明有功能覆盖率数据库支持，但**报告能不能出数还没实测**——第 9 章到时再验证。
 
-## 三个坑（都实际踩过）
+## 五个坑（都实际踩过）
 
 1. **必须加 `-sv`**
    不加时 xvlog 按 Verilog-2001 解析，报 `root scope declaration is not allowed in Verilog 95/2K mode`
@@ -49,6 +49,23 @@
    & "$bin\xelab.bat" -sv tb_top -s sim_tb
    & "$bin\xsim.bat" sim_tb -runall
    ```
+
+   > 如果 `xelab` 报 `43-4099`（timescale 不一致），加 `--timescale 1ns/1ps`，见坑 4。
+
+4. **timescale 必须一致**（2026-11-10 踩）
+   报 `ERROR: [XSIM 43-4099] Module xxx doesn't have a timescale but at least one module in design has a timescale`。
+   XSim 要求所有模块"有就都有、没有就都没有"。两种解法：
+   - `xelab` 加 `--timescale 1ns/1ps`（**`xvlog` 没有这个开关**，查过 `--help`）；
+   - 给所有源文件顶部加 `` `timescale 1ns/1ps ``。
+   `mux2.v` 要保持和 AC880 原件一致，所以用第一种。
+
+5. **clocking block 的驱动在"沿上"就生效**（2026-11-10 踩）
+   在 `@(cb)` 返回后立刻 `cb.xxx <= v`：这个驱动落在**当前时间步的 NBA 区**，同一拍就生效，不是下一拍。
+   所以"驱动 → `@(cb)` → 采样"这个顺序里，下一个沿采到的是**刚驱动的这组值**，不是上一组。
+   证据：`demo/demo_clocking_probe2.sv`，t=9ns（两沿正中间）打印总线已经是新驱动值。
+   推论：`prev` 那种"想检查上一拍"的写法会差一个迭代；期望值要用 `cur`。
+   另：**`xsim` 的退出码恒为 0**（`$fatal` 也是 0），PASS/FAIL 只能看 log 里的
+   `TEST PASSED` / `Error:` / `Fatal:`，`xvlog`、`xelab` 的退出码才是可信的。
 
 ## 复跑探针
 
