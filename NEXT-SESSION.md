@@ -58,17 +58,17 @@
 
 ## 我的进度与今天的任务
 
-进度：SV 语法基本过完；《SV 验证》第 1–4 章读完（interface / modport / clocking block /
-program / 竞争与 race）；`class` 会写但没在 TB 里用过。FPGA 侧刚起步（Vivado 装好，`mux2` 跑过简单仿真）。
+进度：SV 第 1–4 章读完；**T1 主体已跑通**（`mux2_if.sv` + `mux2_tb.sv`，`TEST PASSED`，8/8）。
+11-03 到 11-09 在学 FPGA 开发并已上板；本周定为 **SV 验证为主，FPGA 放周末**。
 
-**今天的任务（按顺序，别跳；详见 `notes/plan.md`）**：
+**本周任务（按顺序；详见 `notes/plan.md`）**：
 
-1. **T1（90 min）**：写 `sv-lab\mux2\mux2_if.sv`（interface + modport）+ `mux2_tb.sv`
-   （`clocking cb` 驱动、≥3 条 `$error` 自检、末尾打印 `TEST PASSED`），三步命令跑通；
-   再写一版不用 clocking block 的对照，说明采样差一拍在哪。
+1. **T1 收尾（60 min）**：写 `mux2_tb_nocb.sv` 对照版，用 `@(posedge clk)` + 阻塞赋值驱动，
+   沿后立刻读一次、`#1` 后再读一次，把两次差异打出来；然后 commit（含 `mux2/`、`demo/`）。
 2. **T2（60 min）**：第 5 章 5.1–5.3，把激励封装成 `class Stim`（句柄 vs 对象、`new()`、方法）。
-3. **T3（60–90 min）**：把 `AC880\mux2` **复制**到 `sv-lab\vivado\mux2\`，在副本上综合，
-   记录 LUT / FF / IO 三个数字。
+3. **W6 补课（60 min）**：4-16 译码器或参数化 MUX，套 T1 的 interface + clocking + `$error` 模板。
+4. **T3（周末，90 min）**：把 `AC880\mux2` **复制**到 `sv-lab\vivado\mux2\`，在副本上综合，
+   记录 LUT / FF / IO（已上板，这次只为留可复现记录）。
 
 ## 本周明确不做
 
