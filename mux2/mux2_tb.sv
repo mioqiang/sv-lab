@@ -5,7 +5,6 @@ module mux2_tb;
     clk = 0;
     always #5 clk = ~clk ;
 
-
     mux2_if ifc(clk);
     mux2 dut(.a(ifc.a), .b(ifc.b),
         .sel(ifc.sel), .out(ifc.out)

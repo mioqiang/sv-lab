@@ -10,6 +10,7 @@
 | 2026.11.03–11.09 | FPGA 开发学习：Vivado 流程 + **上板验证**（SV 暂停） | 已上板（工程位置/板卡细节待补） |
 | 2026.11.10 | T1 主体：`mux2_if.sv` + `mux2_tb.sv` | **完成**：`TEST PASSED`，8/8 向量；clocking 驱动/采样 + `$error` 自检 + `$finish` |
 | 2026.11.17 | T2：`class Stim` + `mux2_tb_class.sv` | **完成**：`TEST PASSED` 8/8；句柄共享、null 句柄报错均已实测 |
+| 2026.11.17 | P1：4 位计数器 + `counter_tb` | **完成**：`TEST PASSED`；复位 / 计数 0–15 / 回绕 / 保持；第一次处理时序 DUT 的控制信号延迟 |
 
 ## 已经具备的能力
 

@@ -58,17 +58,16 @@
 
 ## 我的进度与今天的任务
 
-进度：SV 第 1–4 章读完；**T1 主体已跑通**（`mux2_if.sv` + `mux2_tb.sv`，`TEST PASSED`，8/8）。
-11-03 到 11-09 在学 FPGA 开发并已上板；本周定为 **SV 验证为主，FPGA 放周末**。
+进度：**T1 已收口**（`TEST PASSED` 8/8 + 对照版 6/8，提交 `26d9eef`）。
+本周（11.16–11.22）补 T2、时序 DUT（计数器）和 T3 资源记录；SVA 顺延。
 
 **本周任务（按顺序；详见 `notes/plan.md`）**：
 
-1. **T1 收尾（60 min）**：写 `mux2_tb_nocb.sv` 对照版，用 `@(posedge clk)` + 阻塞赋值驱动，
-   沿后立刻读一次、`#1` 后再读一次，把两次差异打出来；然后 commit（含 `mux2/`、`demo/`）。
-2. **T2（60 min）**：第 5 章 5.1–5.3，把激励封装成 `class Stim`（句柄 vs 对象、`new()`、方法）。
-3. **W6 补课（60 min）**：4-16 译码器或参数化 MUX，套 T1 的 interface + clocking + `$error` 模板。
-4. **T3（周末，90 min）**：把 `AC880\mux2` **复制**到 `sv-lab\vivado\mux2\`，在副本上综合，
-   记录 LUT / FF / IO（已上板，这次只为留可复现记录）。
+1. **T2（60 min）**：句柄实验（`b = a` 共享对象、null 句柄报错）+ `class Stim` 接入 TB，
+   跑出 `TEST PASSED`。
+2. **4 位计数器（90 min）**：同步复位 + 使能，时序 DUT 的自检 TB（interface + clocking）。
+3. **T3（周末，90 min）**：把 `AC880\mux2` **复制**到 `sv-lab\vivado\mux2\`，在副本上综合，
+   记录 LUT / FF / IO。
 
 ## 本周明确不做
 
