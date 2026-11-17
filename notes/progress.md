@@ -1,4 +1,4 @@
-# SV / FPGA 进度（2026-11-10）
+# SV / FPGA 进度（2026-11-17）
 
 ## 时间线
 
@@ -9,6 +9,7 @@
 | 2026.11 初 | 《SystemVerilog 验证：测试平台编写指南》第 1–4 章 | **读完**：interface / modport / clocking block / program / 竞争与 race |
 | 2026.11.03–11.09 | FPGA 开发学习：Vivado 流程 + **上板验证**（SV 暂停） | 已上板（工程位置/板卡细节待补） |
 | 2026.11.10 | T1 主体：`mux2_if.sv` + `mux2_tb.sv` | **完成**：`TEST PASSED`，8/8 向量；clocking 驱动/采样 + `$error` 自检 + `$finish` |
+| 2026.11.17 | T2：`class Stim` + `mux2_tb_class.sv` | **完成**：`TEST PASSED` 8/8；句柄共享、null 句柄报错均已实测 |
 
 ## 已经具备的能力
 
@@ -16,21 +17,19 @@
 - `clocking block`：用 `cb.xxx <=` 驱动、`@(cb)` 对齐、`#1step` 采样；
   能解释"驱动在沿上生效、下一个沿采到的是这一拍"（`demo/demo_clocking_probe2.sv` 实测）
 - 自检 TB 骨架：`function` 算期望 + `task check()` 里 `$error` 计数 + 末尾 `$fatal` / `$finish`
-- `class` 基础（句柄 vs 对象、`new()`、方法）——还没用在 TB 里
+- `class`：句柄 vs 对象、`new()` / `this.`、方法；已在 `mux2_tb_class` 里用 8 个 `Stim` 对象跑通 TB
 - XSim 三步（`xvlog` → `xelab` → `xsim`），知道 timescale 必须一致（否则 43-4099）
 - 知道 `$error` 不终止、`$fatal` 终止，但 **`xsim` 退出码恒为 0**，验收要看 log 文本
 
 ## 下一段要补的
 
-1. **T1 对照版**（不用 clocking block）——把"差一拍"讲清楚，这是 T1 最后一项验收
-2. **T2**：第 5 章 5.1–5.3，把激励封装成 `class Stim`
-3. **W6 补课**：译码器 / 计数器 / 移位寄存器，套 T1 的 TB 模板
-4. **T3**（周末）：`sv-lab\vivado\mux2\` 副本综合，记录 LUT / FF / IO——已上板，这次只是
-   在仓库里留一份可复现记录
+1. **4 位计数器**（时序 DUT）——同步复位、多拍延迟、期望值要延后几拍，这是 mux2 没暴露的
+2. **W6 补课**：译码器 / 移位寄存器
+3. **T3**（周末）：`sv-lab\vivado\mux2\` 副本综合，记录 LUT / FF / IO
 
 ## 与周表的对照
 
-按周表，11.09–11.15 已是 W7（TB 结构：driver / monitor / scoreboard）。
-实际进度停在 W5 的 RTL 交付前段（只完成 `mux2`），W6 的 FSM/FIFO 还没开始。
-策略：**不再往前读理论**，用 `mux2` 这套 `interface + clocking + $error` 模板快速补齐
-2–3 个小模块（译码器 / 计数器 / 移位寄存器），FIFO 的 driver/scoreboard 留到下周。
+按周表，11.16–11.22 已是 W8（SVA）。实际进度还在 W5 尾巴 / W6 开头：只完成 `mux2`，
+FSM/FIFO 未开始，所以 SVA 顺延。
+策略：**不再往前读理论**，用 `mux2` 这套 `interface + clocking + $error` 模板补齐
+计数器 / 译码器 / 移位寄存器，FIFO 的 driver/scoreboard 留到下周。
