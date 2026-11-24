@@ -39,25 +39,25 @@ module counter_tb;
     endtask
 
     initial begin
+// 复位：cb.rst <= 1，等 3 个沿（见文件头时序要点），检查 q == 0        
         ifc.cb.rst <= 1'b1; ifc.cb.en <= 1'b0;
         repeat (3) @(ifc.cb);
         check(4'd0, ifc.cb.q, "reset");
-// 复位：cb.rst <= 1，等 3 个沿（见文件头时序要点），检查 q == 0
+// 计数：释放复位、en=1，逐拍检查 q 从 0 走到 15
         ifc.cb.rst <= 1'b0; ifc.cb.en <= 1'b1;
         for(int i = 0; i < 16; i++) begin
         @(ifc.cb);
         check(i[3:0], ifc.cb.q, $sformatf("count %0d",i));
         end
-// 计数：释放复位、en=1，逐拍检查 q 从 0 走到 15
+// 回绕：15 之后下一拍必须是 0
         @(ifc.cb);
         check(4'd0, ifc.cb.q, "wrap");
-// 回绕：15 之后下一拍必须是 0
+// 保持：en=0 两拍，q 不变
         ifc.cb.en <= 1'b0;
         @(ifc.cb);
         hold_val = ifc.cb.q;
         repeat (2) @(ifc.cb);
         check(hold_val, ifc.cb.q, "hold");
-// 保持：en=0 两拍，q 不变
 
         if(err_cnt == 0)
             $display("TEST PASSED");

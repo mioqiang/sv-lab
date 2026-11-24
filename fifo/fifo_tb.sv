@@ -16,7 +16,7 @@ module fifo_tb;
     endtask
 
     initial begin
-        // 阶段 1 复位,TB 里每个 DUT 输入都要有初值.没驱动的信号是 X → 检查 empty=1、full=0
+// 阶段 1 复位,TB 里每个 DUT 输入都要有初值.没驱动的信号是 X → 检查 empty=1、full=0
         ifc.cb.rst <= 1'b1; ifc.cb.din <= 8'h00;
         ifc.cb.wr_en <= 1'b0; ifc.cb.rd_en <= 1'b0; 
         repeat (3) @(ifc.cb);
@@ -29,7 +29,7 @@ module fifo_tb;
         // @(ifc.cb);                                                      //N+2时刻
         // check(1'b0, ifc.cb.empty, "empty after write");                 //N+2时刻
 
-        // 阶段 2 写三个 → check(empty==0); check(full==0);
+// 阶段 2 写三个 → check(empty==0); check(full==0);
         ifc.cb.rst <= 1'b0; ifc.cb.wr_en <= 1'b1; ifc.cb.din <= 8'h11;  //N时刻
         @(ifc.cb);  ifc.cb.din <= 8'h22;                                //N+1时刻
         @(ifc.cb);  ifc.cb.din <= 8'h33;                                //N+2时刻
@@ -46,7 +46,7 @@ module fifo_tb;
         // @(ifc.cb);                                                      //N+4时刻
         // check(1'b1, ifc.cb.empty, "empty after read");                  //N+4时刻
 
-        // 阶段 3 读出来 → 检查 dout、empty=1
+// 阶段 3 读出来 → 检查 dout、empty=1
         ifc.cb.rd_en <= 1'b1;                                           //N+4时刻
         @(ifc.cb);  check(8'h11, ifc.cb.dout, "read dout1");            //N+5时刻
         @(ifc.cb);  check(8'h22, ifc.cb.dout, "read dout2");            //N+6时刻
@@ -54,6 +54,27 @@ module fifo_tb;
         ifc.cb.rd_en <= 1'b0;                                           //N+7时刻                                           
         @(ifc.cb);                                                      //N+8时刻                                                      
         check(1'b1, ifc.cb.empty, "empty after read");                  //N+8时刻                 
+
+// 阶段 4：写满 16 → full=1
+        ifc.cb.wr_en <= 1; ifc.cb.din <= 8'h00;
+        for (int i = 0; i < 16; i++) begin
+            @(ifc.cb);
+            ifc.cb.din <= i + 1;
+        end
+        ifc.cb.wr_en <= 0;
+        @(ifc.cb);
+        check(1'b1, ifc.cb.full, "full after fill");
+        check(1'b0, ifc.cb.empty, "not empty after fill");
+
+// 阶段 5：读空 → empty=1
+        ifc.cb.rd_en <= 1;
+        for (int i = 0; i < 16; i++) begin
+            @(ifc.cb);
+            check(i[7:0], ifc.cb.dout, $sformatf("drain %0d", i));
+        end
+        ifc.cb.rd_en <= 0;
+        @(ifc.cb);
+        check(1'b1, ifc.cb.empty, "empty after drain");
 
         if(err_cnt == 0)
             $display("TEST PASSED");
