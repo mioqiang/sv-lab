@@ -1,0 +1,64 @@
+module fifo_tb;
+    logic clk;
+    initial clk = 0;
+    always #5 clk = ~clk;
+
+    fifo_if ifc(clk);
+    fifo dut(.clk(clk), .rst(ifc.rst), .wr_en(ifc.wr_en), .rd_en(ifc.rd_en),
+             .din(ifc.din), .dout(ifc.dout), .full(ifc.full), .empty(ifc.empty));
+    
+    int err_cnt = 0;
+    task automatic check(input logic [7:0] exp, input logic [7:0] act, input string tag);
+        if(exp !== act) begin
+            $error("%s: exp = %0d act = %0d @%0t", tag, exp, act, $time);
+            err_cnt++;
+        end
+    endtask
+
+    initial begin
+        // 阶段 1 复位,TB 里每个 DUT 输入都要有初值.没驱动的信号是 X → 检查 empty=1、full=0
+        ifc.cb.rst <= 1'b1; ifc.cb.din <= 8'h00;
+        ifc.cb.wr_en <= 1'b0; ifc.cb.rd_en <= 1'b0; 
+        repeat (3) @(ifc.cb);
+        check(1'b1, ifc.cb.empty, "empty after reset");
+        check(1'b0, ifc.cb.full, "full after reset");
+
+        // // 阶段 2 写一个 8'hA5 → 检查 empty=0
+        // ifc.cb.rst <= 1'b0; ifc.cb.wr_en <= 1'b1; ifc.cb.din <= 8'hA5;  //N时刻
+        // @(ifc.cb); ifc.cb.wr_en <= 1'b0;                                //N+1时刻
+        // @(ifc.cb);                                                      //N+2时刻
+        // check(1'b0, ifc.cb.empty, "empty after write");                 //N+2时刻
+
+        // 阶段 2 写三个 → check(empty==0); check(full==0);
+        ifc.cb.rst <= 1'b0; ifc.cb.wr_en <= 1'b1; ifc.cb.din <= 8'h11;  //N时刻
+        @(ifc.cb);  ifc.cb.din <= 8'h22;                                //N+1时刻
+        @(ifc.cb);  ifc.cb.din <= 8'h33;                                //N+2时刻
+        @(ifc.cb);  ifc.cb.wr_en <= 1'b0;                               //N+3时刻
+        @(ifc.cb);                                                      //N+4时刻
+        check(1'b0, ifc.cb.empty, "empty after write");                 //N+4时刻
+        check(1'b0, ifc.cb.full, "full after write");                   //N+4时刻
+
+        // // 阶段 3 读出来 → 检查 dout=8'hA5、empty=1
+        // ifc.cb.rd_en <= 1'b1;                                           //N+2时刻
+        // @(ifc.cb);                                                      //N+3时刻
+        // check(8'hA5, ifc.cb.dout, "read dout");                         //N+3时刻
+        // ifc.cb.rd_en <= 1'b0;                                           //N+3时刻
+        // @(ifc.cb);                                                      //N+4时刻
+        // check(1'b1, ifc.cb.empty, "empty after read");                  //N+4时刻
+
+        // 阶段 3 读出来 → 检查 dout、empty=1
+        ifc.cb.rd_en <= 1'b1;                                           //N+4时刻
+        @(ifc.cb);  check(8'h11, ifc.cb.dout, "read dout1");            //N+5时刻
+        @(ifc.cb);  check(8'h22, ifc.cb.dout, "read dout2");            //N+6时刻
+        @(ifc.cb);  check(8'h33, ifc.cb.dout, "read dout3");            //N+7时刻                        
+        ifc.cb.rd_en <= 1'b0;                                           //N+7时刻                                           
+        @(ifc.cb);                                                      //N+8时刻                                                      
+        check(1'b1, ifc.cb.empty, "empty after read");                  //N+8时刻                 
+
+        if(err_cnt == 0)
+            $display("TEST PASSED");
+        else
+            $fatal(1, "TEST FAILED: %0d error(s)", err_cnt);
+        $finish;
+    end
+endmodule
