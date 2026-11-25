@@ -63,7 +63,7 @@ module fifo_tb;
         // @(ifc.cb);                                                      //N+4时刻
         // check(1'b1, ifc.cb.empty, "empty after read");                  //N+4时刻
 
-// 阶段 3 读出来 → 检查 dout、empty=1
+// 阶段 3 读出来 → 检查 dout、empty=1.1124
         ifc.cb.rd_en <= 1'b1;                                           //N+4时刻
         @(ifc.cb);  check(8'h11, ifc.cb.dout, "read dout1");            //N+5时刻
         @(ifc.cb);  check(8'h22, ifc.cb.dout, "read dout2");            //N+6时刻
@@ -72,7 +72,7 @@ module fifo_tb;
         @(ifc.cb);                                                      //N+8时刻                                                      
         check(1'b1, ifc.cb.empty, "empty after read");                  //N+8时刻                 
 
-// 阶段 4：写满 16 → full=1
+// 阶段 4：写满 16 → full=1.1124
         ifc.cb.wr_en <= 1; ifc.cb.din <= 8'h00;
         for (int i = 0; i < 16; i++) begin
             @(ifc.cb);
@@ -83,7 +83,7 @@ module fifo_tb;
         check(1'b1, ifc.cb.full, "full after fill");
         check(1'b0, ifc.cb.empty, "not empty after fill");
 
-// 阶段 5：读空 → empty=1
+// 阶段 5：读空 → empty=1.1124
         ifc.cb.rd_en <= 1;
         for (int i = 0; i < 16; i++) begin
             @(ifc.cb);
@@ -92,6 +92,22 @@ module fifo_tb;
         ifc.cb.rd_en <= 0;
         @(ifc.cb);
         check(1'b1, ifc.cb.empty, "empty after drain");
+
+// 阶段 6：200拍随机读写1125
+        repeat (200) begin
+            ifc.cb.wr_en <= $urandom_range(1, 0);
+            ifc.cb.rd_en <= $urandom_range(1, 0);
+            ifc.cb.din   <= $urandom_range(255, 0);
+            @(ifc.cb);
+        end
+
+// 阶段 7：排空 + 收尾
+        ifc.cb.wr_en <= 1'b0;
+        ifc.cb.rd_en <= 1'b1;
+        repeat (16) @(ifc.cb);
+        ifc.cb.rd_en <= 1'b0;
+        @(ifc.cb);
+        check(1'b1, ifc.cb.empty, "empty after random drain");
 
         if(err_cnt == 0)
             $display("TEST PASSED");
