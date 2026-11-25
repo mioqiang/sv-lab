@@ -8,12 +8,29 @@ module fifo_tb;
              .din(ifc.din), .dout(ifc.dout), .full(ifc.full), .empty(ifc.empty));
     
     int err_cnt = 0;
+    logic [7:0] sb_q[$];
     task automatic check(input logic [7:0] exp, input logic [7:0] act, input string tag);
         if(exp !== act) begin
             $error("%s: exp = %0d act = %0d @%0t", tag, exp, act, $time);
             err_cnt++;
         end
     endtask
+
+    initial begin
+        forever begin
+            @(ifc.cb);
+            if(ifc.wr_en && !ifc.cb.full) begin
+                sb_q.push_back(ifc.din);
+            end
+
+            if(ifc.rd_en && !ifc.cb.empty) begin
+                if(sb_q.size() == 0)
+                    $error("scoreboard empty on read");
+                else
+                    check(sb_q.pop_front(), ifc.cb.dout, "sb");
+            end
+        end
+    end
 
     initial begin
 // 阶段 1 复位,TB 里每个 DUT 输入都要有初值.没驱动的信号是 X → 检查 empty=1、full=0
