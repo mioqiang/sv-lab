@@ -1,11 +1,14 @@
 module fifo_tb;
+    localparam int WIDTH = 8;
+    localparam int DEPTH = 16;
     logic clk;
     initial clk = 0;
     always #5 clk = ~clk;
 
     fifo_if ifc(clk);
-    fifo dut(.clk(clk), .rst(ifc.rst), .wr_en(ifc.wr_en), .rd_en(ifc.rd_en),
-             .din(ifc.din), .dout(ifc.dout), .full(ifc.full), .empty(ifc.empty));
+    fifo #(.WIDTH(WIDTH), .DEPTH(DEPTH)) dut(
+        .clk(clk), .rst(ifc.rst), .wr_en(ifc.wr_en), .rd_en(ifc.rd_en),
+        .din(ifc.din), .dout(ifc.dout), .full(ifc.full), .empty(ifc.empty));
     
     int err_cnt = 0;
     logic [7:0] sb_q[$];
@@ -15,6 +18,40 @@ module fifo_tb;
             err_cnt++;
         end
     endtask
+
+    property p_count_range;
+        @(posedge clk) disable iff (ifc.rst) (dut.count <= DEPTH);
+    endproperty
+
+    property p_no_write_when_full;
+        @(posedge clk) disable iff (ifc.rst)
+            (ifc.wr_en && ifc.full && !ifc.rd_en) |=> $stable(dut.count); 
+    endproperty
+
+    property p_no_read_when_empty;
+        @(posedge clk) disable iff (ifc.rst)
+            (ifc.rd_en && ifc.empty && !ifc.wr_en) |=> $stable(dut.count); 
+    endproperty
+
+    property p_wptr_guard;
+        @(posedge clk) disable iff (ifc.rst)
+            (ifc.wr_en && ifc.full) |=> $stable(dut.wptr);
+    endproperty
+    property p_rptr_guard;
+        @(posedge clk) disable iff (ifc.rst)
+            (ifc.rd_en && ifc.empty) |=> $stable(dut.rptr);
+    endproperty
+
+    ap_count_range : assert property (p_count_range)
+        else $error("count out of range: %0d", dut.count);
+    ap_no_wr_full : assert property (p_no_write_when_full)
+        else $error("write when full changed count");
+    ap_no_rd_full : assert property (p_no_read_when_empty)
+        else $error("read when empty changed count");
+    ap_wptr_guard : assert property (p_wptr_guard)
+        else $error("wptr moved on full write");
+    ap_rptr_guard : assert property (p_rptr_guard)
+        else $error("rptr moved on empty read");
 
     initial begin
         forever begin

@@ -12,6 +12,7 @@
 | 2026.11.17 | T2：`class Stim` + `mux2_tb_class.sv` | **完成**：`TEST PASSED` 8/8；句柄共享、null 句柄报错均已实测 |
 | 2026.11.17 | P1：4 位计数器 + `counter_tb` | **完成**：`TEST PASSED`；复位 / 计数 0–15 / 回绕 / 保持；第一次处理时序 DUT 的控制信号延迟 |
 | 2026.11.24 | 同步 FIFO v1 + `fifo_tb` | **完成**：`TEST PASSED`；复位 / 写 3 读 3 / 写满 16（`full`）/ 读空 16（`empty`）；26 条断言；踩过"TB 输入未初始化 = X → case 落 default"的坑 |
+| 2026.11.25 | FIFO 验证环境：scoreboard + 随机 + SVA | **完成**：queue 参考模型逐笔比对；200 拍随机读写；5 条并发断言（count 范围 / 满写 / 空读 / 指针守卫）；`TEST PASSED` |
 
 ## 已经具备的能力
 
@@ -25,10 +26,10 @@
 
 ## 下一段要补的
 
-1. **同时读写**：`wr_en` + `rd_en` 同拍，`count` 不变、数据顺序不乱
-2. **部分回绕**：写 8 读 4 再写 8，指针折返
-3. **queue scoreboard**：软件参考模型逐笔比对
-4. **T3**（周末）：Vivado 资源记录
+1. **覆盖率**：covergroup 跑通，至少覆盖 `full` / `empty` / 同时读写 / 指针回绕
+2. **结构重构**：driver 用 `cb`、monitor 用 `cb_mon`（双 clocking block），把"驱动/监控"彻底分开
+3. **T3**（周末）：Vivado 资源记录，LUT / FF / IO 进 `notes/`
+4. 下一个模块：FSM（序列检测）或参数化 FIFO 边界（非 2 的幂深度）
 
 ## 与周表的对照
 
