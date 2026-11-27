@@ -10,6 +10,17 @@ module fifo_tb;
         .clk(clk), .rst(ifc.rst), .wr_en(ifc.wr_en), .rd_en(ifc.rd_en),
         .din(ifc.din), .dout(ifc.dout), .full(ifc.full), .empty(ifc.empty));
     
+    covergroup cg_fifo @(posedge clk);
+        cp_wr_rd : coverpoint {ifc.wr_en, ifc.rd_en};
+        cp_full  : coverpoint ifc.full;
+        cp_empty : coverpoint ifc.empty;
+        cp_count : coverpoint dut.count {
+            bins all[] = {[0:DEPTH]};
+        }
+    endgroup
+
+    cg_fifo cg = new();
+
     int err_cnt = 0;
     logic [7:0] sb_q[$];
     task automatic check(input logic [7:0] exp, input logic [7:0] act, input string tag);
@@ -20,51 +31,51 @@ module fifo_tb;
     endtask
 
     property p_count_range;
-        @(posedge clk) disable iff (ifc.rst) (dut.count <= DEPTH);
+        @(posedge clk) disable iff (ifc.rst !== 1'b0) (dut.count <= DEPTH);
     endproperty
 
     property p_no_write_when_full;
-        @(posedge clk) disable iff (ifc.rst)
+        @(posedge clk) disable iff (ifc.rst !== 1'b0)
             (ifc.wr_en && ifc.full && !ifc.rd_en) |=> $stable(dut.count); 
     endproperty
 
     property p_no_read_when_empty;
-        @(posedge clk) disable iff (ifc.rst)
+        @(posedge clk) disable iff (ifc.rst !== 1'b0)
             (ifc.rd_en && ifc.empty && !ifc.wr_en) |=> $stable(dut.count); 
     endproperty
 
     property p_wptr_guard;
-        @(posedge clk) disable iff (ifc.rst)
+        @(posedge clk) disable iff (ifc.rst !== 1'b0)
             (ifc.wr_en && ifc.full) |=> $stable(dut.wptr);
     endproperty
     property p_rptr_guard;
-        @(posedge clk) disable iff (ifc.rst)
+        @(posedge clk) disable iff (ifc.rst !== 1'b0)
             (ifc.rd_en && ifc.empty) |=> $stable(dut.rptr);
     endproperty
 
     ap_count_range : assert property (p_count_range)
-        else $error("count out of range: %0d", dut.count);
+        else begin $error("count out of range: %0d", dut.count); err_cnt++; end
     ap_no_wr_full : assert property (p_no_write_when_full)
-        else $error("write when full changed count");
+        else begin $error("write when full changed count"); err_cnt++; end
     ap_no_rd_full : assert property (p_no_read_when_empty)
-        else $error("read when empty changed count");
+        else begin $error("read when empty changed count"); err_cnt++; end
     ap_wptr_guard : assert property (p_wptr_guard)
-        else $error("wptr moved on full write");
+        else begin $error("wptr moved on full write"); err_cnt++; end
     ap_rptr_guard : assert property (p_rptr_guard)
-        else $error("rptr moved on empty read");
+        else begin $error("rptr moved on empty read"); err_cnt++; end
 
     initial begin
         forever begin
-            @(ifc.cb);
-            if(ifc.wr_en && !ifc.cb.full) begin
-                sb_q.push_back(ifc.din);
+            @(ifc.cb_mon);
+            if(ifc.cb_mon.wr_en && !ifc.cb_mon.full) begin
+                sb_q.push_back(ifc.cb_mon.din);
             end
 
-            if(ifc.rd_en && !ifc.cb.empty) begin
+            if(ifc.cb_mon.rd_en && !ifc.cb_mon.empty) begin
                 if(sb_q.size() == 0)
                     $error("scoreboard empty on read");
                 else
-                    check(sb_q.pop_front(), ifc.cb.dout, "sb");
+                    check(sb_q.pop_front(), ifc.cb_mon.dout, "sb");
             end
         end
     end

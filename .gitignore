@@ -11,5 +11,11 @@ xsim.dir/
 vivado*.str
 vivado*.backup.*
 *.xpr.*
+# Coverage
+xsim.covdb/
+cov_report/
+*.covinfo
+# Vivado projects (copies only; resource records go to notes/)
+vivado/
 # ???
 .vscode/

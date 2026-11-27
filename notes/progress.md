@@ -13,6 +13,7 @@
 | 2026.11.17 | P1：4 位计数器 + `counter_tb` | **完成**：`TEST PASSED`；复位 / 计数 0–15 / 回绕 / 保持；第一次处理时序 DUT 的控制信号延迟 |
 | 2026.11.24 | 同步 FIFO v1 + `fifo_tb` | **完成**：`TEST PASSED`；复位 / 写 3 读 3 / 写满 16（`full`）/ 读空 16（`empty`）；26 条断言；踩过"TB 输入未初始化 = X → case 落 default"的坑 |
 | 2026.11.25 | FIFO 验证环境：scoreboard + 随机 + SVA | **完成**：queue 参考模型逐笔比对；200 拍随机读写；5 条并发断言（count 范围 / 满写 / 空读 / 指针守卫）；`TEST PASSED` |
+| 2026.11.27 | FIFO 覆盖率 + 双 clocking block | **完成**：covergroup 4 个 coverpoint 跑到 100%（`xcrg` 报告出数）；driver 用 `cb`、monitor 用 `cb_mon`；`TEST PASSED` |
 
 ## 已经具备的能力
 

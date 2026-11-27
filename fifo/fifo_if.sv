@@ -9,6 +9,11 @@ interface fifo_if(input logic clk);
         input full, empty, dout;
     endclocking
 
-    modport TB(clocking cb);
+    clocking cb_mon @(posedge clk);
+        default input #1step;
+        input rst, wr_en, rd_en, din, dout, full, empty;
+    endclocking
+
+    modport TB(clocking cb, clocking cb_mon);
 endinterface
 // 这版不需要 DUT modport，TB 里按名字连 dut(.rst(ifc.rst), ...) 就行
